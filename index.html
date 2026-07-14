@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advoco</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --forest:#1E3D2F; --forest2:#2C5540; --cream:#F7F3EA; --paper:#FFFFFF;
+    --gold:#C9A227; --goldink:#9A7B14; --ink:#22302A; --mute:#5F6E66; --line:#E4E0D4;
+    --red:#B0472E; --tint:#EFEBDF;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--cream);color:var(--ink);font-family:'Inter',Arial,sans-serif;font-size:15px;line-height:1.45}
+  .app{max-width:430px;margin:0 auto;min-height:100vh;background:var(--cream);padding-bottom:96px}
+
+  header{background:var(--forest);color:#fff;padding:20px 18px 14px;border-radius:0 0 22px 22px}
+  .who{display:flex;justify-content:space-between;align-items:center}
+  .hello{font-family:'Bricolage Grotesque',Arial,sans-serif;font-weight:700;font-size:22px}
+  .hello small{display:block;font-family:'Inter';font-weight:400;font-size:12.5px;color:#A9BDB2;margin-top:2px}
+  .pts{font-family:'IBM Plex Mono',monospace;font-weight:600;color:var(--gold);font-size:15px;text-align:right}
+  .pts small{display:block;color:#A9BDB2;font-size:10.5px;font-weight:500;letter-spacing:.04em}
+
+  .path{margin:18px 0 4px;position:relative;height:64px}
+  .path svg{width:100%;height:64px;display:block}
+  .stage{position:absolute;top:44px;font-size:9px;letter-spacing:.08em;color:#A9BDB2;font-weight:600;transform:translateX(-50%)}
+  .stage.on{color:var(--gold)}
+
+  .toggle{display:flex;background:#EDE8DB;border-radius:999px;padding:4px;margin:16px 18px 6px}
+  .toggle button{flex:1;border:0;background:transparent;padding:9px 0;border-radius:999px;font:600 13px 'Inter';color:var(--mute);cursor:pointer;transition:all .2s}
+  .toggle button.on{background:var(--forest);color:#fff}
+  .privacy{margin:8px 22px 0;font-size:11.5px;color:var(--mute);text-align:center}
+  .privacy b{color:var(--forest)}
+
+  section{padding:14px 18px 0}
+  .eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;color:var(--goldink);font-weight:600;margin-bottom:8px}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;margin-bottom:10px;box-shadow:0 1px 2px rgba(30,61,47,.05)}
+  .tag{font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.08em}
+  .card h3{font-family:'Bricolage Grotesque';font-weight:700;font-size:16.5px;margin:5px 0 4px}
+  .card p{font-size:13px;color:var(--mute)}
+  .row{display:flex;gap:8px;margin-top:11px}
+  .btn{flex:1;border:0;border-radius:9px;padding:9px 0;font:600 12.5px 'Inter';cursor:pointer}
+  .btn.go{background:var(--forest);color:#fff}
+  .btn.soft{background:var(--tint);color:var(--forest)}
+  .due{color:var(--red)} .loop{color:var(--forest2)} .nudge{color:var(--goldink)}
+
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .tile{border-radius:14px;padding:14px;color:#fff;min-height:108px;display:flex;flex-direction:column;justify-content:flex-end;cursor:pointer}
+  .tile b{font-family:'Bricolage Grotesque';font-size:15px;line-height:1.2}
+  .tile span{font-size:11.5px;opacity:.85;margin-top:3px}
+  .t1{background:linear-gradient(160deg,var(--forest2),var(--forest))}
+  .t2{background:linear-gradient(160deg,#4A3B10,#2A2208)} .t2 b{color:var(--gold)}
+
+  .cap{background:var(--forest);color:#fff;border-radius:14px;padding:14px;margin:4px 0 8px}
+  .cap .lbl{display:flex;justify-content:space-between;font-size:12px;color:#A9BDB2}
+  .cap .lbl b{font-family:'IBM Plex Mono',monospace;color:var(--gold)}
+  .bar{height:9px;background:#163024;border-radius:99px;margin-top:9px;overflow:hidden}
+  .bar i{display:block;height:100%;width:86%;background:var(--gold);border-radius:99px}
+  .cap p{font-size:11.5px;color:#A9BDB2;margin-top:8px}
+
+  .win{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .win:last-child{border-bottom:0}
+  .dot{width:34px;height:34px;border-radius:50%;background:var(--tint);color:var(--forest);display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0;font-size:13px}
+  .win b{font-size:13.5px;display:block}
+  .win span{font-size:12px;color:var(--mute)}
+  .flag{border-left:4px solid var(--gold);background:#FBF7EA;border-radius:10px;padding:12px;font-size:12.5px}
+  .flag b{color:var(--goldink)}
+  .lock{background:var(--tint);border-radius:12px;padding:12px;font-size:12px;color:var(--mute);display:flex;gap:10px;align-items:flex-start}
+  .lock svg{flex-shrink:0;margin-top:1px}
+
+  /* ===== My Path additions ===== */
+  .scoreRow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}
+  .score{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:11px 8px;text-align:center}
+  .score b{font-family:'IBM Plex Mono',monospace;font-size:19px;color:var(--forest);display:block}
+  .score small{font-size:10px;color:var(--mute);letter-spacing:.05em;font-weight:600}
+  .score .up{font-size:10px;color:var(--forest2);font-weight:600}
+  .score .next{font-size:10px;color:var(--goldink);font-weight:600}
+
+  .cls{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+  .cls:last-child{border-bottom:0}
+  .cls div b{font-size:13.5px;display:block}
+  .cls div span{font-size:11.5px;color:var(--mute)}
+  .grade{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:15px;color:var(--forest)}
+  .grade em{font-style:normal;font-size:10px;color:var(--forest2);display:block;text-align:right}
+  .grade em.dn{color:var(--red)}
+  .tnote{background:#FBF7EA;border-radius:10px;padding:10px 12px;font-size:12px;color:var(--ink);margin-top:10px}
+  .tnote b{color:var(--goldink)}
+
+  .layer{border-radius:14px;padding:13px 14px;margin-bottom:10px}
+  .layer.measured{background:var(--forest);color:#fff}
+  .layer.selfrep{background:var(--paper);border:1px solid var(--line)}
+  .layer.observed{background:var(--paper);border:1px solid var(--line)}
+  .layer .lt{font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.09em}
+  .layer.measured .lt{color:var(--gold)}
+  .layer.selfrep .lt,.layer.observed .lt{color:var(--goldink)}
+  .layer h4{font-family:'Bricolage Grotesque';font-size:15.5px;margin:4px 0 6px}
+  .layer.measured p{color:#D9E4DD;font-size:12.5px}
+  .layer.selfrep p,.layer.observed p{color:var(--mute);font-size:12.5px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .chip{font:600 11px 'Inter';padding:5px 10px;border-radius:99px;background:rgba(201,162,39,.16);color:var(--gold)}
+  .layer.selfrep .chip,.layer.observed .chip{background:var(--tint);color:var(--forest)}
+  .why{font-size:10.5px;color:var(--mute);margin:2px 2px 12px;text-align:center}
+
+  .hide{display:none}
+  footer{position:fixed;bottom:0;left:0;right:0;max-width:430px;margin:0 auto;background:var(--paper);border-top:1px solid var(--line);display:flex;padding:8px 0 12px}
+  footer div{flex:1;text-align:center;font-size:10.5px;color:var(--mute);font-weight:600;cursor:pointer}
+  footer div.on{color:var(--forest)}
+  footer i{display:block;font-style:normal;font-size:17px;margin-bottom:2px}
+  @media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <div class="who">
+      <div class="hello">Hi Maya <small id="subtitle">Level 3 Explorer · your Chiefs flagged 3 things</small></div>
+      <div class="pts">215<small>POINTS</small></div>
+    </div>
+    <div class="path">
+      <svg viewBox="0 0 400 40" preserveAspectRatio="none">
+        <path d="M14 34 L110 28 L206 20 L302 11 L388 4" stroke="#C9A227" stroke-width="1.6" stroke-dasharray="5 5" fill="none"/>
+        <circle cx="14" cy="34" r="5" fill="#C9A227"/>
+        <circle cx="110" cy="28" r="5" fill="#C9A227"/>
+        <circle cx="206" cy="20" r="6.5" fill="#C9A227" stroke="#F7F3EA" stroke-width="2"/>
+        <circle cx="302" cy="11" r="5" fill="#2C5540" stroke="#C9A227" stroke-width="1.4"/>
+        <circle cx="388" cy="4" r="5" fill="#2C5540" stroke="#C9A227" stroke-width="1.4"/>
+      </svg>
+      <span class="stage on" style="left:5%">DISCOVER</span>
+      <span class="stage on" style="left:28%">TEST</span>
+      <span class="stage on" style="left:51.5%">DECIDE</span>
+      <span class="stage" style="left:75%">ACCESS</span>
+      <span class="stage" style="left:96%">NAVIGATE</span>
+    </div>
+  </header>
+
+  <!-- ================= TODAY TAB ================= -->
+  <div id="tabToday">
+    <div class="toggle">
+      <button id="bKid" class="on" onclick="setView('kid')">Maya's view</button>
+      <button id="bPar" onclick="setView('parent')">Parent view</button>
+    </div>
+    <div class="privacy" id="privLine">You see everything. Your parents see what <b>you</b> choose, plus deadlines.</div>
+
+    <div id="kid">
+      <section>
+        <div class="eyebrow">FROM YOUR CHIEFS</div>
+        <div class="card">
+          <span class="tag nudge">NUDGE · MATCHES YOUR MEASURED APTITUDES</span>
+          <h3>Sports medicine shadow day</h3>
+          <p>20 minutes away, next Thursday. Your structural visualization score says you'd love the anatomy side.</p>
+          <div class="row"><button class="btn go">Request the intro</button><button class="btn soft">Not for me</button></div>
+        </div>
+        <div class="card">
+          <span class="tag due">DEADLINE · 4 DAYS</span>
+          <h3>Emerson Essay Scholarship</h3>
+          <p>$2,000 award. Your draft is 80% done. Finish by Friday and earn 25 points.</p>
+          <div class="row"><button class="btn go">Open my draft</button><button class="btn soft">Remind me tonight</button></div>
+        </div>
+        <div class="card">
+          <span class="tag loop">POWER OF 3 · 2 OF 3 THIS MONTH</span>
+          <h3>Interview your dentist</h3>
+          <p>You said you were curious about dentistry in March. One question script is ready to go.</p>
+          <div class="row"><button class="btn go">Get the script</button><button class="btn soft">Swap this person</button></div>
+        </div>
+      </section>
+
+      <section>
+        <div class="eyebrow">EXPLORATION ROOMS</div>
+        <div class="tiles">
+          <div class="tile t1"><b>Career Map: Costco</b><span>47 jobs inside one store, forklift to CEO</span></div>
+          <div class="tile t2"><b>IB Mentor</b><span>Ask a banker anything, 4 career levels</span></div>
+        </div>
+      </section>
+
+      <section>
+        <div class="eyebrow" style="margin-top:2px">CAPSTONE</div>
+        <div class="cap">
+          <div class="lbl"><span>One-Day Shadow unlock</span><b>215 / 250</b></div>
+          <div class="bar"><i></i></div>
+          <p>35 points to go. One interview (25) plus one journal entry (10) gets you there this week.</p>
+        </div>
+      </section>
+    </div>
+
+    <div id="parent" class="hide">
+      <section>
+        <div class="eyebrow">THIS WEEK</div>
+        <div class="flag"><b>Heads up:</b> the Emerson Scholarship deadline is Friday. Maya has been notified you can see this flag.</div>
+      </section>
+      <section>
+        <div class="eyebrow">DEADLINES ON THE FAMILY RADAR</div>
+        <div class="card">
+          <div class="win"><div class="dot">F</div><div><b>Emerson Essay Scholarship</b><span>Due Friday · $2,000 · draft in progress</span></div></div>
+          <div class="win"><div class="dot">S</div><div><b>SAT registration</b><span>Opens Aug 1 · reminder set for the whole family</span></div></div>
+          <div class="win"><div class="dot">V</div><div><b>Hospital volunteer application</b><span>Due Aug 15 · Maya marked interested</span></div></div>
+        </div>
+      </section>
+      <section>
+        <div class="eyebrow">MILESTONES MAYA SHARED</div>
+        <div class="card">
+          <div class="win"><div class="dot">&#10003;</div><div><b>Completed interview #7: physical therapist</b><span>Earned 25 points · Tuesday</span></div></div>
+          <div class="win"><div class="dot">&#10003;</div><div><b>Reached Level 3 Explorer</b><span>Top quarter of her cohort</span></div></div>
+          <div class="win"><div class="dot">&#10003;</div><div><b>Added biomedical engineering to her list</b><span>Replaced pre-med after her energy audit</span></div></div>
+        </div>
+      </section>
+      <section>
+        <div class="lock">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="5" y="10" width="14" height="10" rx="2" stroke="#5F6E66" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="#5F6E66" stroke-width="2"/></svg>
+          <span><b style="color:var(--forest)">Maya's reflections, journals, and exploration history are private.</b> She chooses what to share. She can always see exactly what you can see. Visibility preset: Navigator (ages 16 to 17).</span>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ================= MY PATH TAB ================= -->
+  <div id="tabPath" class="hide">
+
+    <section>
+      <div class="eyebrow">TESTS &amp; SCORES</div>
+      <div class="scoreRow">
+        <div class="score"><small>PSAT</small><b>1210</b><span class="up">&#9650; 90 vs practice</span></div>
+        <div class="score"><small>SAT</small><b>Oct 4</b><span class="next">prep plan active</span></div>
+        <div class="score"><small>ACT</small><b>&#8212;</b><span class="next">decide by Aug</span></div>
+      </div>
+      <div class="card" style="padding-top:12px">
+        <div class="cls"><div><b>AP Biology</b><span>exam May 2027</span></div><div class="grade">on track<em>&#9650; practice 4</em></div></div>
+        <div class="cls"><div><b>AP Statistics</b><span>planned junior year</span></div><div class="grade">&#8212;<em>Chiefs suggest: fits your math ease</em></div></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="eyebrow">CLASSES &amp; REPORT CARD · SPRING TERM</div>
+      <div class="card">
+        <div class="cls"><div><b>Biology (Honors)</b><span>Ms. Rivera</span></div><div class="grade">A<em>&#9650; from A-</em></div></div>
+        <div class="cls"><div><b>Geometry</b><span>Mr. Okafor</span></div><div class="grade">A-<em>steady</em></div></div>
+        <div class="cls"><div><b>English 10</b><span>Ms. Chen</span></div><div class="grade">B+<em>&#9650; from B</em></div></div>
+        <div class="cls"><div><b>World History</b><span>Mr. Adams</span></div><div class="grade">B<em class="dn">&#9660; from B+</em></div></div>
+        <div class="cls"><div><b>Spanish II</b><span>Sra. Morales</span></div><div class="grade">A<em>steady</em></div></div>
+        <div class="tnote"><b>Ms. Rivera, teacher note:</b> "Maya lights up in lab. She explains dissection steps to her whole table without being asked." Logged as an energy + ease signal.</div>
+      </div>
+    </section>
+
+    <section>
+      <div class="eyebrow">SPORTS &amp; ACTIVITIES</div>
+      <div class="card">
+        <div class="win"><div class="dot">T</div><div><b>Tennis, JV</b><span>Coach Daniels · 2nd season · captain-track</span></div></div>
+        <div class="win"><div class="dot">R</div><div><b>Robotics Club</b><span>joined Feb · build-team lead candidate</span></div></div>
+        <div class="win"><div class="dot">V</div><div><b>Library volunteer</b><span>34 hours logged this year</span></div></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="eyebrow">HOW YOU'RE WIRED</div>
+
+      <div class="layer measured">
+        <span class="lt">MEASURED · PERFORMANCE-BASED</span>
+        <h4>Highlands Ability Battery</h4>
+        <p>What your timed work samples show, independent of how you feel that day.</p>
+        <div class="chips"><span class="chip">Structural visualization: high</span><span class="chip">Idea flow: high</span><span class="chip">Concept organization: mid</span></div>
+      </div>
+
+      <div class="layer selfrep">
+        <span class="lt">SELF-REPORTED · HOW YOU SEE YOURSELF</span>
+        <h4>Type &amp; interests</h4>
+        <p>What you tell us about you. Useful for reflection, held apart from measured scores on purpose.</p>
+        <div class="chips"><span class="chip">MBTI: ENFP</span><span class="chip">Enneagram: 7w6</span><span class="chip">O*NET interests: S-I-A</span></div>
+      </div>
+
+      <div class="layer observed">
+        <span class="lt">OBSERVED · WHAT YOU ACTUALLY DID</span>
+        <h4>Three signals from 11 activities</h4>
+        <p>Every experiment, interview, and shadow gets scored on the same three things.</p>
+        <div class="chips"><span class="chip">Did well: anatomy lab, tutoring</span><span class="chip">Felt easy: explaining, organizing</span><span class="chip">Lit you up: hands-on health</span></div>
+      </div>
+      <div class="why">Three layers, kept separate, so you can see where they agree and where they argue.</div>
+    </section>
+
+    <section>
+      <div class="eyebrow">WHAT YOUR PEOPLE SAY · 360</div>
+      <div class="card">
+        <div class="win"><div class="dot">C</div><div><b>Coach Daniels</b><span>"Best problem-solver on the court. Reads the opponent two shots ahead."</span></div></div>
+        <div class="win"><div class="dot">M</div><div><b>Mom</b><span>"She reorganized our whole garage in an afternoon, for fun."</span></div></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="eyebrow">GOALS</div>
+      <div class="card">
+        <div class="win"><div class="dot">1</div><div><b>This semester</b><span>Earn the Shadow Day · finish Power of 3 round 4</span></div></div>
+        <div class="win"><div class="dot">2</div><div><b>This year</b><span>Decide: biomedical engineering vs sports medicine track</span></div></div>
+        <div class="win"><div class="dot">3</div><div><b>The big one</b><span>"Work in health care, building things that fix people."</span></div></div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <div id="fToday" class="on" onclick="setTab('today')"><i>&#9632;</i>Today</div>
+    <div><i>&#9673;</i>Explore</div>
+    <div id="fPath" onclick="setTab('path')"><i>&#10148;</i>My Path</div>
+    <div><i>&#9825;</i>My People</div>
+  </footer>
+</div>
+
+<script>
+function setView(v){
+  const kid = v==='kid';
+  document.getElementById('kid').classList.toggle('hide',!kid);
+  document.getElementById('parent').classList.toggle('hide',kid);
+  document.getElementById('bKid').classList.toggle('on',kid);
+  document.getElementById('bPar').classList.toggle('on',!kid);
+  document.getElementById('subtitle').textContent = kid ? 'Level 3 Explorer · your Chiefs flagged 3 things' : "Following Maya's flight path · Navigator preset";
+  document.getElementById('privLine').innerHTML = kid
+    ? 'You see everything. Your parents see what <b>you</b> choose, plus deadlines.'
+    : 'You see deadlines, milestones, and what Maya shares. <b>Her reflections stay hers.</b>';
+}
+function setTab(t){
+  const today = t==='today';
+  document.getElementById('tabToday').classList.toggle('hide',!today);
+  document.getElementById('tabPath').classList.toggle('hide',today);
+  document.getElementById('fToday').classList.toggle('on',today);
+  document.getElementById('fPath').classList.toggle('on',!today);
+  document.getElementById('subtitle').textContent = today ? 'Level 3 Explorer · your Chiefs flagged 3 things' : 'My Path · the whole you, in one place';
+}
+</script>
+</body>
+</html>
